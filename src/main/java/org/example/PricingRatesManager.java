@@ -19,7 +19,7 @@ public class PricingRatesManager {
             ChargingLocation location, PricingRates rates) {
 
         if (location == null) {
-            throw new IllegalArgumentException("Unknown Charging Location");
+            throw new ChargingNetworkException("Unknown Charging Location");
         }
 
         if (!pricingRates.containsKey(location)) {
@@ -40,7 +40,7 @@ public class PricingRatesManager {
             ChargingLocation location, LocalDateTime date) {
 
         if (location == null) {
-            throw new IllegalArgumentException("Unknown Charging Location");
+            throw new ChargingNetworkException("Unknown Charging Location");
         }
 
         List<PricingRates> rates = pricingRates.get(location);
@@ -62,7 +62,7 @@ public class PricingRatesManager {
         }
 
         if (validRates == null) {
-            throw new IllegalArgumentException("No valid Pricing Rates");
+            throw new ChargingNetworkException("No valid Pricing Rates");
         }
 
         return validRates;

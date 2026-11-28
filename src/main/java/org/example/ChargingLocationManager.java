@@ -16,7 +16,7 @@ public class ChargingLocationManager {
     public void createChargingLocation(String name, String address) {
         for (ChargingLocation loc : chargingLocations) {
             if (loc.getName().equals(name)) {
-                throw new IllegalArgumentException("Charging Location already exists");
+                throw new ChargingNetworkException("Charging Location already exists");
             }
         }
         chargingLocations.add(new ChargingLocation(name, address));
@@ -37,7 +37,7 @@ public class ChargingLocationManager {
                 return loc;
             }
         }
-        throw new IllegalArgumentException("Charging Location not found");
+        throw new ChargingNetworkException("Unknown Charging Location");
     }
 
     public void updateChargingLocation(String oldName, String newName, String newAddress) {

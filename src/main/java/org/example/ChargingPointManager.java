@@ -18,7 +18,7 @@ public class ChargingPointManager {
         ChargingLocation location = locationManager.readChargingLocation(locationName);
         for (ChargingPoint p : allChargingPoints) {
             if (p.getName().equals(name)) {
-                throw new IllegalArgumentException("Charging Point already exists");
+                throw new ChargingNetworkException("Charging Point already exists");
             }
         }
         ChargingPoint newPoint = new ChargingPoint(name, mode, "available");
@@ -26,8 +26,11 @@ public class ChargingPointManager {
         return this;
     }
 
-    public void createChargingPointWithState(String name, String mode, String state, String locationName) {
+    public ChargingPointManager createChargingPoint(String name, String mode, ChargingLocation location) {
+        return createChargingPoint(name, mode, location.getName());
+    }
 
+    public void createChargingPointWithState(String name, String mode, String state, String locationName) {
         createChargingPoint(name, mode, locationName);
         readChargingPoint(name).setChargingState(state);
     }
@@ -38,7 +41,7 @@ public class ChargingPointManager {
                 return p;
             }
         }
-        throw new IllegalArgumentException("Charging Point not found");
+        throw new ChargingNetworkException("Unknown Charging Point");
     }
 
 
@@ -53,7 +56,7 @@ public class ChargingPointManager {
         ChargingPoint point = readChargingPoint(name);
 
         if (point == null) {
-            throw new IllegalArgumentException("Unknown Charging Point");
+            throw new ChargingNetworkException("Unknown Charging Point");
         }
 
         return point.getChargingState();
@@ -76,7 +79,7 @@ public class ChargingPointManager {
     public List<ChargingPoint> readChargingPoints(ChargingLocation location) {
 
         if (location == null) {
-            throw new IllegalArgumentException("Unknown Charging Location");
+            throw new ChargingNetworkException("Unknown Charging Location");
         }
 
         return location.getChargingPoints();
