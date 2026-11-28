@@ -21,8 +21,9 @@ public class ChargingPointManager {
                 throw new ChargingNetworkException("Charging Point already exists");
             }
         }
-        ChargingPoint newPoint = new ChargingPoint(name, mode, "available");
+        ChargingPoint newPoint = new ChargingPoint(name, mode, locationName);
         allChargingPoints.add(newPoint);
+        location.addChargingPoint(newPoint);
         return this;
     }
 

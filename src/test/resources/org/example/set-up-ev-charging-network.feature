@@ -102,4 +102,4 @@ Feature: Set up the EV Charging Network
   @US5.3 @Task2 @MVP1 @error
   Scenario: Assigning a Charging Point to an unknown Charging Location is refused
     When the CPO assigns Charging Point "CP-99" with Charging Mode "AC" to "Unknown Location"
-    Then the request is refused with the message "Charging Location not found"
+    Then the request is refused with the message "Unknown Charging Location"

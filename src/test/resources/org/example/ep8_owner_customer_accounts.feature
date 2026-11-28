@@ -19,6 +19,7 @@ Feature: EP-8 Owner Customer Account Management
   @US-8.1 @read
   Scenario: Owner accesses registered Prepaid Accounts
     Given the following Customers complete the Registration:
+      | Customer     |
       | Anna Berger  |
       | Ada Lovelace |
       | Max Muster   |

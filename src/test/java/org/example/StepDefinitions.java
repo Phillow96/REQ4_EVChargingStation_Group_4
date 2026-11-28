@@ -405,9 +405,9 @@ public class StepDefinitions {
     @When("the Customer requests the Charging Points of {string}")
     public void requestChargingPoints(String name) {
 
-        ChargingLocation location = manager.readChargingLocation(name);
 
         try {
+            ChargingLocation location = manager.readChargingLocation(name);
             chargingPointResult = pointManager.readChargingPoints(location);
         } catch (ChargingNetworkException e) {
             errorMessage = e.getMessage();
