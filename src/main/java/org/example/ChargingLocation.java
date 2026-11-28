@@ -2,7 +2,6 @@
 package org.example;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class ChargingLocation {
 
@@ -28,16 +27,17 @@ public class ChargingLocation {
         return this.address;
     }
 
-    public void addChargingPoint(String id, String chargingMode) {
-        this.chargingPoints.add(new ChargingPoint(id, chargingMode));
-    }
-
     public void setAddress(String address) {
         this.address = address;
     }
 
     public ArrayList<ChargingPoint> getChargingPoints() {
         return this.chargingPoints;
+    }
+
+    public ChargingLocation addChargingPoint(ChargingPoint point) {
+        this.chargingPoints.add(point);
+        return this;
     }
 
     @Override

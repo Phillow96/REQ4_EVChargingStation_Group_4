@@ -26,11 +26,11 @@ public class ElectricChargingStationNetwork {
         ChargingLocation floridsdorf =
                 locationManager.readChargingLocation("Vienna Floridsdorf");
 
-        pointManager.createChargingPoint("CP-01", "AC", central);
-        pointManager.createChargingPoint("CP-02", "DC", central);
+        pointManager.createChargingPoint("CP-01", "AC", central.getName());
+        pointManager.createChargingPoint("CP-02", "DC", central.getName());
 
-        pointManager.createChargingPoint("CP-03", "AC", floridsdorf);
-        pointManager.createChargingPoint("CP-04", "DC", floridsdorf);
+        pointManager.createChargingPoint("CP-03", "AC", floridsdorf.getName());
+        pointManager.createChargingPoint("CP-04", "DC", floridsdorf.getName());
 
         pointManager.updateChargingState("CP-02", "occupied");
         pointManager.updateChargingState("CP-03", "out of order");
