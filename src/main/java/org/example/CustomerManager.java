@@ -1,15 +1,19 @@
 package org.example;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.List;
 
 public class CustomerManager {
 
     protected ArrayList<Customer> customers;
+    private int registeredCustomers;
 
     public CustomerManager(){
         this.customers = new ArrayList<Customer>();
+    }
+
+    public List<Customer> getAllCustomers() {
+        return new ArrayList<>(customers);
     }
 
     public int getRegisteredCustomers() {

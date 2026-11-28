@@ -65,6 +65,7 @@ public class ElectricChargingStationNetwork {
         System.out.println("4 -> View Charging Points of a Charging Location");
         System.out.println("5 -> View Charging State of a Charging Point");
         System.out.println("6 -> View Current Pricing Rates");
+        System.out.println("7 -> Owner: View Customer Accounts");
 
 
         System.out.print("Enter a number here: ");
@@ -143,6 +144,10 @@ public class ElectricChargingStationNetwork {
                     System.out.println(e.getMessage());
                 }
                 break;
+            case 7:
+                ownerFeatures(customers);
+                break;
+
             default:
                 System.out.println("Unknown status");
 
@@ -194,6 +199,33 @@ public class ElectricChargingStationNetwork {
             default:
                 System.out.println("Not a valid service.");
         }
+    }
+
+    // ==========================================
+    // EP-8: OWNER CUSTOMER ACCOUNT MANAGEMENT
+    // ==========================================
+
+    public static void ownerFeatures(CustomerManager customers) {
+
+        System.out.println();
+        System.out.println("=== OWNER CUSTOMER ACCOUNT MANAGEMENT ===");
+
+        // Create five example customers for the demonstration
+        String[] names = {
+                "Anna Berger",
+                "Ada Lovelace",
+                "Max Muster",
+                "Tim Messer",
+                "Eva Weiss"
+        };
+
+        double[] balances = {
+                50.00,
+                42.00,
+                25.00,
+                100.00,
+                0.00
+        };
     }
 
 }
