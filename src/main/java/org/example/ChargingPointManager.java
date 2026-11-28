@@ -21,21 +21,15 @@ public class ChargingPointManager {
                 throw new IllegalArgumentException("Charging Point already exists");
             }
         }
-        ChargingPoint newPoint = new ChargingPoint(name, mode, locationName);
+        ChargingPoint newPoint = new ChargingPoint(name, mode, "available");
         allChargingPoints.add(newPoint);
         return this;
     }
 
     public void createChargingPointWithState(String name, String mode, String state, String locationName) {
-        ChargingLocation location = locationManager.readChargingLocation(locationName);
-        for (ChargingPoint p : allChargingPoints) {
-            if (p.getName().equals(name)) {
-                throw new IllegalArgumentException("Charging Point already exists");
-            }
-        }
-        ChargingPoint newPoint = new ChargingPoint(name, mode, state);
-        allChargingPoints.add(newPoint);
-        location.addChargingPoint(name, mode);
+
+        createChargingPoint(name, mode, locationName);
+        readChargingPoint(name).setChargingState(state);
     }
 
     public ChargingPoint readChargingPoint(String name) {
