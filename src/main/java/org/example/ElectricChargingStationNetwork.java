@@ -1,12 +1,58 @@
 package org.example;
 
 import java.util.Scanner;
+import java.time.LocalDateTime;
 
 public class ElectricChargingStationNetwork {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         EVChargingNetwork network = new EVChargingNetwork("Group 4");
         CustomerManager customers = network.getCustomerManager();
+
+        ChargingLocationManager locationManager =
+                network.getChargingLocationManager();
+
+        ChargingPointManager pointManager =
+                network.getChargingPointManager();
+
+        // Fiktive Charging Locations zur Demonstration
+        locationManager.createChargingLocation("Vienna Central", "Test Street 1");
+        locationManager.createChargingLocation("Vienna Floridsdorf", "Test Street 2");
+
+        // Fiktive Charging Points zur Demonstration
+        ChargingLocation central =
+                locationManager.readChargingLocation("Vienna Central");
+
+        ChargingLocation floridsdorf =
+                locationManager.readChargingLocation("Vienna Floridsdorf");
+
+        pointManager.createChargingPoint("CP-01", "AC", central);
+        pointManager.createChargingPoint("CP-02", "DC", central);
+
+        pointManager.createChargingPoint("CP-03", "AC", floridsdorf);
+        pointManager.createChargingPoint("CP-04", "DC", floridsdorf);
+
+        pointManager.updateChargingState("CP-02", "occupied");
+        pointManager.updateChargingState("CP-03", "out of order");
+
+        PricingRatesManager pricingRatesManager =
+                network.getPricingRatesManager();
+
+        pricingRatesManager.createPricingRates(
+                locationManager.readChargingLocation("Vienna Central"),
+                new PricingRates(
+                        "PR-01",
+                        LocalDateTime.now().minusHours(2),
+                        0.35, 0.55, 0.02, 0.05)
+        );
+
+        pricingRatesManager.createPricingRates(
+                locationManager.readChargingLocation("Vienna Floridsdorf"),
+                new PricingRates(
+                        "PR-02",
+                        LocalDateTime.now().minusHours(2),
+                        0.40, 0.60, 0.03, 0.06)
+        );
 
         System.out.println("Welcome to the EV-Charging Network: " + network.getNetworkName());
         System.out.println();
@@ -15,6 +61,11 @@ public class ElectricChargingStationNetwork {
         System.out.println("0 -> Register");
         System.out.println("1 -> Display Account Balance");
         System.out.println("2 -> Exit");
+        System.out.println("3 -> View Charging Locations");
+        System.out.println("4 -> View Charging Points of a Charging Location");
+        System.out.println("5 -> View Charging State of a Charging Point");
+        System.out.println("6 -> View Current Pricing Rates");
+
 
         System.out.print("Enter a number here: ");
         int input = sc.nextInt();
@@ -34,8 +85,67 @@ public class ElectricChargingStationNetwork {
             case 2:
                 System.out.println("Goodbye!");
                 System.exit(0);
+            case 3:
+                System.out.println("Charging Locations:");
+
+                for (ChargingLocation location : locationManager.readChargingLocations()) {
+                    System.out.println(location);
+                }
+                break;
+            case 4:
+                sc.nextLine();
+
+                System.out.print("Enter the name of the Charging Location: ");
+                String locationName = sc.nextLine();
+
+                ChargingLocation selectedLocation =
+                        locationManager.readChargingLocation(locationName);
+
+                try {
+                    for (ChargingPoint chargingPoint :
+                            pointManager.readChargingPoints(selectedLocation)) {
+
+                        System.out.println(chargingPoint);
+                    }
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage());
+                }
+                break;
+            case 5:
+                sc.nextLine();
+
+                System.out.print("Enter the name of the Charging Point: ");
+                String pointName = sc.nextLine();
+
+                try {
+                    System.out.println("Charging State: "
+                            + pointManager.readChargingState(pointName));
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage());
+                }
+                break;
+            case 6:
+                sc.nextLine();
+
+                System.out.print("Enter the name of the Charging Location: ");
+                String pricingLocationName = sc.nextLine();
+
+                ChargingLocation pricingLocation =
+                        locationManager.readChargingLocation(pricingLocationName);
+
+                try {
+                    PricingRates rates =
+                            pricingRatesManager.getCurrentPricingRates(pricingLocation);
+
+                    System.out.println(rates);
+
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage());
+                }
+                break;
             default:
                 System.out.println("Unknown status");
+
         }
     }
 
