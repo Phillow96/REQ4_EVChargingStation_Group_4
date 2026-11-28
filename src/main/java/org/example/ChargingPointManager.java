@@ -31,9 +31,10 @@ public class ChargingPointManager {
         return createChargingPoint(name, mode, location.getName());
     }
 
-    public void createChargingPointWithState(String name, String mode, String state, String locationName) {
+    public ChargingPointManager createChargingPointWithState(String name, String mode, String state, String locationName) {
         createChargingPoint(name, mode, locationName);
         readChargingPoint(name).setChargingState(state);
+        return this;
     }
 
     public ChargingPoint readChargingPoint(String name) {
@@ -84,5 +85,15 @@ public class ChargingPointManager {
         }
 
         return location.getChargingPoints();
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder text = new StringBuilder(
+                "ChargingPointManager [" + allChargingPoints.size() + "Charging Points]");
+        for (ChargingPoint point : allChargingPoints) {
+            text.append("\n ").append(point);
+        }
+        return text.toString();
     }
 }

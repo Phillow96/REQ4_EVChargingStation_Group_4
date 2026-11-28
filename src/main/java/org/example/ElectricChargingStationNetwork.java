@@ -1,237 +1,103 @@
 package org.example;
 
-import java.util.Scanner;
-import java.time.LocalDateTime;
-
+/**
+ * Main class of the project.
+ * Showcases the execution of the business logic independently of the
+ * step definitions test code, as required by the Coding Guidelines.
+ */
 public class ElectricChargingStationNetwork {
+
+    private static final String[][] SITES = {
+            {"Vienna Central",      "Am Hauptbahnhof 1, 1100 Wien"},
+            {"Vienna Floridsdorf",  "Schlosshofer Strasse 5, 1210 Wien"},
+            {"Vienna Simmering",    "Simmeringer Hauptstrasse 96, 1110 Wien"},
+            {"Vienna Donaustadt",   "Wagramer Strasse 94, 1220 Wien"},
+            {"Vienna Favoriten",    "Favoritenstrasse 210, 1100 Wien"},
+            {"Vienna Liesing",      "Breitenfurter Strasse 372, 1230 Wien"},
+            {"Vienna Hietzing",     "Hietzinger Hauptstrasse 22, 1130 Wien"},
+            {"Vienna Ottakring",    "Thaliastrasse 125, 1160 Wien"},
+            {"Vienna Leopoldstadt", "Praterstrasse 60, 1020 Wien"},
+            {"Vienna Meidling",     "Meidlinger Hauptstrasse 7, 1120 Wien"}};
+
+    private static final int[] POINTS_PER_SITE = {5, 2, 3, 4, 2, 3, 5, 2, 4, 3};
+
+    private static final String[] CUSTOMERS =
+            {"Anna Berger", "Ada Lovelace", "Max Muster", "Tim Messer", "Eva Weiss"};
+
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        EVChargingNetwork network = new EVChargingNetwork("Group 4");
-        CustomerManager customers = network.getCustomerManager();
 
-        ChargingLocationManager locationManager =
-                network.getChargingLocationManager();
+        EVChargingNetwork network = new EVChargingNetwork("Vienna EV Power");
+        ChargingLocationManager locationManager = network.getChargingLocationManager();
+        ChargingPointManager pointManager = network.getChargingPointManager();
+        CustomerManager customerManager = network.getCustomerManager();
 
-        ChargingPointManager pointManager =
-                network.getChargingPointManager();
+        // ===================== CREATE =====================
+        System.out.println("=== CREATE: 10 Charging Locations, 2 to 5 Charging Points each, 5 Customers ===\n");
 
-        // Fiktive Charging Locations zur Demonstration
-        locationManager.createChargingLocation("Vienna Central", "Test Street 1");
-        locationManager.createChargingLocation("Vienna Floridsdorf", "Test Street 2");
-
-        // Fiktive Charging Points zur Demonstration
-        ChargingLocation central =
-                locationManager.readChargingLocation("Vienna Central");
-
-        ChargingLocation floridsdorf =
-                locationManager.readChargingLocation("Vienna Floridsdorf");
-
-        pointManager.createChargingPoint("CP-01", "AC", central.getName());
-        pointManager.createChargingPoint("CP-02", "DC", central.getName());
-
-        pointManager.createChargingPoint("CP-03", "AC", floridsdorf.getName());
-        pointManager.createChargingPoint("CP-04", "DC", floridsdorf.getName());
-
-        pointManager.updateChargingState("CP-02", "occupied");
-        pointManager.updateChargingState("CP-03", "out of order");
-
-        PricingRatesManager pricingRatesManager =
-                network.getPricingRatesManager();
-
-        pricingRatesManager.createPricingRates(
-                locationManager.readChargingLocation("Vienna Central"),
-                new PricingRates(
-                        "PR-01",
-                        LocalDateTime.now().minusHours(2),
-                        0.35, 0.55, 0.02, 0.05)
-        );
-
-        pricingRatesManager.createPricingRates(
-                locationManager.readChargingLocation("Vienna Floridsdorf"),
-                new PricingRates(
-                        "PR-02",
-                        LocalDateTime.now().minusHours(2),
-                        0.40, 0.60, 0.03, 0.06)
-        );
-
-        System.out.println("Welcome to the EV-Charging Network: " + network.getNetworkName());
-        System.out.println();
-        // -- Main menu --
-        System.out.println("What would you like to do today? ");
-        System.out.println("0 -> Register");
-        System.out.println("1 -> Display Account Balance");
-        System.out.println("2 -> Exit");
-        System.out.println("3 -> View Charging Locations");
-        System.out.println("4 -> View Charging Points of a Charging Location");
-        System.out.println("5 -> View Charging State of a Charging Point");
-        System.out.println("6 -> View Current Pricing Rates");
-        System.out.println("7 -> View Charging Location Details");
-        System.out.println("8 -> Owner: View Customer Accounts");
-
-
-        System.out.print("Enter a number here: ");
-        int input = sc.nextInt();
-        switch (input) {
-            case 0:
-                register(network);
-                break;
-            case 1:
-                String nameInput = enterName();
-
-                if (customers.readCustomer(nameInput) != null) {
-                    System.out.println(customers.readCustomer(nameInput).getPrepaidAccount().getBalance());
-                    break;
-                }
-                System.out.println("Customer is not registered in this system.");
-                break;
-            case 2:
-                System.out.println("Goodbye!");
-                System.exit(0);
-            case 3:
-                System.out.println("Charging Locations:");
-
-                for (ChargingLocation location : locationManager.readChargingLocations()) {
-                    System.out.println(location);
-                }
-                break;
-            case 4:
-                sc.nextLine();
-
-                System.out.print("Enter the name of the Charging Location: ");
-                String locationName = sc.nextLine();
-
-                ChargingLocation selectedLocation =
-                        locationManager.readChargingLocation(locationName);
-
-                try {
-                    for (ChargingPoint chargingPoint :
-                            pointManager.readChargingPoints(selectedLocation)) {
-
-                        System.out.println(chargingPoint);
-                    }
-                } catch (IllegalArgumentException e) {
-                    System.out.println(e.getMessage());
-                }
-                break;
-            case 5:
-                sc.nextLine();
-
-                System.out.print("Enter the name of the Charging Point: ");
-                String pointName = sc.nextLine();
-
-                try {
-                    System.out.println("Charging State: "
-                            + pointManager.readChargingState(pointName));
-                } catch (IllegalArgumentException e) {
-                    System.out.println(e.getMessage());
-                }
-                break;
-            case 6:
-                sc.nextLine();
-
-                System.out.print("Enter the name of the Charging Location: ");
-                String pricingLocationName = sc.nextLine();
-
-                ChargingLocation pricingLocation =
-                        locationManager.readChargingLocation(pricingLocationName);
-
-                try {
-                    PricingRates rates =
-                            pricingRatesManager.getCurrentPricingRates(pricingLocation);
-
-                    System.out.println(rates);
-
-                } catch (IllegalArgumentException e) {
-                    System.out.println(e.getMessage());
-                }
-                break;
-            case 7:
-                sc.nextLine();
-
-                System.out.print("Enter the name of the Charging Location: ");
-                String detailsLocationName = sc.nextLine();
-
-                try {
-                    ChargingLocationDetails details =
-                            network.readChargingLocationDetails(detailsLocationName);
-
-                    System.out.println("\nCharging Location: "
-                            + details.getLocation().getName());
-
-                    System.out.println("Address: "
-                            + details.getLocation().getAddress());
-
-                    System.out.println("\nCharging Points:");
-
-                    for (ChargingPoint chargingPoint : details.getChargingPoints()) {
-
-                        System.out.println(chargingPoint.getName()
-                                + " - " + chargingPoint.getChargingMode()
-                                + " - " + chargingPoint.getChargingState());
-                    }
-
-                    System.out.println("\nCurrent Pricing Rates:");
-                    System.out.println(details.getPricingRates());
-
-                } catch (IllegalArgumentException e) {
-                    System.out.println(e.getMessage());
-                }
-                break;
-            case 8:
-                ownerFeatures(customers);
-                break;
-
-            default:
-                System.out.println("Unknown status");
-
+        for (String[] site : SITES) {
+            locationManager.createChargingLocation(site[0], site[1]);
         }
-    }
 
-    public static void register(EVChargingNetwork network){
-
-        String nameInput = enterName();
-        network.getCustomerManager().registerCustomer(nameInput);
-        customerFeatures(network.getCustomerManager().readCustomer(nameInput));
-    }
-
-    public static String enterName() {
-        Scanner sc = new Scanner(System.in);
-        System.out.println("Please enter your name: ");
-
-        return sc.nextLine();
-    }
-
-    public static void customerFeatures(Customer customer) {
-        Scanner sc = new Scanner(System.in);
-
-        System.out.println("Thank you, " + customer.getName() + " for registering.");
-        System.out.println();
-        System.out.println("What service would you like to access?");
-        System.out.println("0 -> Add credit to balance");
-        System.out.println("1 -> Display Balance");
-
-        System.out.print("Enter a number here: ");
-        int input = sc.nextInt();
-
-        switch (input) {
-            case 0:
-                System.out.print("How much would you like to add?: ");
-                double amount = sc.nextDouble();
-                if (amount > 0) {
-                    customer.getPrepaidAccount().topUp(amount);
-                    System.out.println("Thank you!");
-                    System.out.println("Your balance is: " + customer.getPrepaidAccount().getBalance() + " EUR.");
-                    break;
-                }
-                System.out.println("Invalid input.");
-                break;
-            case 1:
-                System.out.println("Your balance is: ");
-                System.out.println(customer.getPrepaidAccount().getBalance());
-
-            default:
-                System.out.println("Not a valid service.");
+        for (int s = 0; s < SITES.length; s++) {
+            for (int p = 1; p <= POINTS_PER_SITE[s]; p++) {
+                pointManager.createChargingPoint(
+                        String.format("CP-%02d-%d", s + 1, p),
+                        p % 2 == 0 ? "DC" : "AC",
+                        SITES[s][0]);
+            }
         }
+
+        for (String customer : CUSTOMERS) {
+            customerManager.registerCustomer(customer);
+        }
+
+        System.out.println(locationManager);
+        System.out.println(pointManager);
+        System.out.println(customerManager);
+
+        // ====================== READ ======================
+        System.out.println("\n=== READ ===");
+        System.out.println("Charging Locations: " + locationManager.getNumberOfChargingLocations());
+        System.out.println("Customers:          " + customerManager.getRegisteredCustomers());
+
+        System.out.println("\nCharging Points at \"Vienna Central\":");
+        for (ChargingPoint point : pointManager.readChargingPoints("Vienna Central")) {
+            System.out.println("  " + point);
+        }
+
+        System.out.println("\n" + customerManager.readCustomer("Anna Berger"));
+
+        // ===================== UPDATE =====================
+        System.out.println("\n=== UPDATE ===");
+
+        pointManager.updateChargingState("CP-01-1", "occupied");
+        pointManager.updateChargingState("CP-01-2", "out of order");
+        System.out.println(pointManager.readChargingPoint("CP-01-1"));
+        System.out.println(pointManager.readChargingPoint("CP-01-2"));
+
+        locationManager.updateChargingLocation(
+                "Vienna Meidling", "Vienna Meidling Nord", "Meidlinger Hauptstrasse 9, 1120 Wien");
+        System.out.println(locationManager.readChargingLocation("Vienna Meidling Nord"));
+
+        customerManager.readCustomer("Anna Berger").getPrepaidAccount().topUp(25.00);
+        customerManager.readCustomer("Anna Berger").getPrepaidAccount().topUp(17.00);
+        System.out.println(customerManager.readCustomer("Anna Berger"));
+
+        // ================ ERROR & EDGE CASES ================
+        System.out.println("\n=== ERROR & EDGE CASES ===");
+
+        refused(() -> customerManager.registerCustomer(""));
+        refused(() -> customerManager.registerCustomer("Anna Berger"));
+        refused(() -> customerManager.readCustomer("Felix Gruber"));
+        refused(() -> customerManager.readCustomer("Anna Berger").getPrepaidAccount().topUp(-5.00));
+        refused(() -> locationManager.createChargingLocation("Vienna Central", "duplicate"));
+        refused(() -> locationManager.readChargingLocation("Vienna Donaupark"));
+        refused(() -> pointManager.createChargingPoint("CP-99", "Wireless", "Vienna Central"));
+        refused(() -> pointManager.createChargingPoint("CP-98", "AC", "Vienna Donaupark"));
+        refused(() -> pointManager.readChargingPoint("CP-99"));
+
+        // ================= EP-8: OWNER VIEW =================
+        ownerFeatures(customerManager);
     }
 
     // ==========================================
@@ -243,22 +109,31 @@ public class ElectricChargingStationNetwork {
         System.out.println();
         System.out.println("=== OWNER CUSTOMER ACCOUNT MANAGEMENT ===");
 
-        // Create five example customers for the demonstration
-        String[] names = {
-                "Anna Berger",
-                "Ada Lovelace",
-                "Max Muster",
-                "Tim Messer",
-                "Eva Weiss"
-        };
+        // US-8.1: Access registered Prepaid Accounts
+        System.out.println();
+        System.out.println("US-8.1: Registered Prepaid Accounts");
+        System.out.println("Total registered Customers: " + customers.getRegisteredCustomers());
 
-        double[] balances = {
-                50.00,
-                42.00,
-                25.00,
-                100.00,
-                0.00
-        };
+        // US-8.2: See each Customer's current Account Balance
+        System.out.println();
+        System.out.println("US-8.2: Current Account Balances");
+        for (Customer customer : customers.getAllCustomers()) {
+            System.out.printf("%-20s | Account Balance: %.2f EUR%n",
+                    customer.getName(),
+                    customer.getPrepaidAccount().getBalance());
+        }
+
+        System.out.println();
+        System.out.println("Owner account overview completed.");
     }
 
+    /** Runs a request that is expected to be refused and prints the reason. */
+    private static void refused(Runnable request) {
+        try {
+            request.run();
+            System.out.println("  NOT refused - unexpected");
+        } catch (ChargingNetworkException exception) {
+            System.out.println("  refused: " + exception.getMessage());
+        }
+    }
 }

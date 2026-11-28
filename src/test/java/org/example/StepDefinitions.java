@@ -71,11 +71,7 @@ public class StepDefinitions {
     @Then("the Account Balance of the Customer {string} is {double} EUR")
     public void theAccountBalanceOfTheCustomerIs(String name, Double expected) {
         assertThat(customers().readCustomer(name).getPrepaidAccount().getBalance()).isEqualTo(expected);
-        returnedBalance = 0.0;
-        refusalMessage = null;
-        // Initialize Owner functionality
-        ownerAccountSteps =
-                new OwnerAccountSteps(network.getCustomerManager());
+
     }
 
     @Given("the Customer {string} is registered in the EV Charging Network")

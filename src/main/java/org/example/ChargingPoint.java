@@ -22,22 +22,26 @@ public class ChargingPoint {
         return this.chargingMode;
     }
 
-    public void setChargingMode(String chargingMode) {
+    public ChargingPoint setChargingMode(String chargingMode) {
         if (!chargingMode.equals("AC") && !chargingMode.equals("DC")) {
             throw new ChargingNetworkException("Invalid Charging Mode");
         }
         this.chargingMode = chargingMode;
+        return this;
     }
 
     public String getChargingState() {
         return this.chargingState;
     }
 
-    public void setChargingState(String chargingState) {
-        if (!chargingState.equals("available") && !chargingState.equals("occupied") && !chargingState.equals("out of order")) {
+    public ChargingPoint setChargingState(String chargingState) {
+        if (!chargingState.equals("available")
+                && !chargingState.equals("occupied")
+                && !chargingState.equals("out of order")) {
             throw new ChargingNetworkException("Invalid Charging State");
         }
         this.chargingState = chargingState;
+        return this;
     }
 
     public String getLocationName() {

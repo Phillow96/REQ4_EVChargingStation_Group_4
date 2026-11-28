@@ -13,13 +13,14 @@ public class ChargingLocationManager {
         this.chargingLocations = new ArrayList<>();
     }
 
-    public void createChargingLocation(String name, String address) {
+    public ChargingLocationManager createChargingLocation(String name, String address) {
         for (ChargingLocation loc : chargingLocations) {
             if (loc.getName().equals(name)) {
                 throw new ChargingNetworkException("Charging Location already exists");
             }
         }
         chargingLocations.add(new ChargingLocation(name, address));
+        return this;
     }
 
 
@@ -40,10 +41,11 @@ public class ChargingLocationManager {
         throw new ChargingNetworkException("Unknown Charging Location");
     }
 
-    public void updateChargingLocation(String oldName, String newName, String newAddress) {
+    public ChargingLocationManager updateChargingLocation(String oldName, String newName, String newAddress) {
         ChargingLocation loc = readChargingLocation(oldName);
         loc.setName(newName);
         loc.setAddress(newAddress);
+        return this;
     }
 
     @Override

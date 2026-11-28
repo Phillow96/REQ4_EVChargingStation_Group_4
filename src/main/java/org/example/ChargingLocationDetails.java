@@ -29,4 +29,11 @@ public class ChargingLocationDetails {
     public PricingRates getPricingRates() {
         return this.pricingRates;
     }
+
+    @Override
+    public String toString() {
+        return "Charging Location Details [" + location
+                + ", Charging Points=" + chargingPoints.size()
+                + ", Pricing Rates=" + pricingRates + "]";
+    }
 }

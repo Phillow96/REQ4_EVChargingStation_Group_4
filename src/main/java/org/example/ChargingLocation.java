@@ -19,16 +19,18 @@ public class ChargingLocation {
         return this.name;
     }
 
-    public void setName(String name) {
+    public ChargingLocation setName(String name) {
         this.name = name;
+        return this;
     }
 
     public String getAddress() {
         return this.address;
     }
 
-    public void setAddress(String address) {
+    public ChargingLocation setAddress(String address) {
         this.address = address;
+        return this;
     }
 
     public ArrayList<ChargingPoint> getChargingPoints() {
