@@ -8,8 +8,8 @@ public class EVChargingNetwork {
     private ChargingPointManager chargingPointManager;
     private PricingRatesManager pricingRatesManager;
 
-    public EVChargingNetwork (String name){
-        this.networkName = name;
+    public EVChargingNetwork (String networkName){
+        this.networkName = networkName;
         this.customerManager = new CustomerManager();
         this.chargingLocationManager = new ChargingLocationManager();
         this.chargingPointManager =
@@ -17,7 +17,7 @@ public class EVChargingNetwork {
         this.pricingRatesManager = new PricingRatesManager();
     }
 
-    public CustomerManager getCustomerManager() {
+    public CustomerManager getCustomerManager(){
         return this.customerManager;
     }
 
@@ -37,8 +37,12 @@ public class EVChargingNetwork {
         return this.networkName;
     }
 
+
     @Override
     public String toString() {
-        return this.networkName;
+        return "EV Charging Network [" + networkName + "]"
+                + "\n" + chargingLocationManager
+                + "\n" + chargingPointManager
+                + "\n" + customerManager;
     }
 }

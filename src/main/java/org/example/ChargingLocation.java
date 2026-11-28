@@ -2,6 +2,7 @@
 package org.example;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class ChargingLocation {
 
@@ -19,12 +20,20 @@ public class ChargingLocation {
         return this.name;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public String getAddress() {
         return this.address;
     }
 
     public void addChargingPoint(String id, String chargingMode) {
         this.chargingPoints.add(new ChargingPoint(id, chargingMode));
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
     }
 
     public ArrayList<ChargingPoint> getChargingPoints() {
