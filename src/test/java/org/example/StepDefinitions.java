@@ -496,9 +496,10 @@ public class StepDefinitions {
     @When("the Customer requests the Pricing Rates of {string}")
     public void requestPricingRates(String name) {
 
-        ChargingLocation location = manager.readChargingLocation(name);
 
         try {
+            ChargingLocation location = manager.readChargingLocation(name);
+
             pricingRatesResult =
                     pricingRatesManager.getCurrentPricingRates(location);
         } catch (ChargingNetworkException e) {
