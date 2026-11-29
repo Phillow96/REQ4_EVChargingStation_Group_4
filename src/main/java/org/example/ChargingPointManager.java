@@ -90,7 +90,7 @@ public class ChargingPointManager {
     @Override
     public String toString() {
         StringBuilder text = new StringBuilder(
-                "ChargingPointManager [" + allChargingPoints.size() + "Charging Points]");
+                "ChargingPointManager [" + allChargingPoints.size() + " Charging Points]");
         for (ChargingPoint point : allChargingPoints) {
             text.append("\n ").append(point);
         }

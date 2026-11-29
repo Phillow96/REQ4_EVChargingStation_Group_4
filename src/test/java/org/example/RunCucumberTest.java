@@ -12,6 +12,6 @@ import static io.cucumber.junit.platform.engine.Constants.*;
 @SelectPackages("org.example")
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty")
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "org.example")
-@ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "not @MVP2")
+@ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "not @US2.4")
 final class RunCucumberTest {
 }

@@ -1,5 +1,7 @@
 package org.example;
 
+import java.time.LocalDateTime;
+
 /**
  * Main class of the project.
  * Showcases the execution of the business logic independently of the
@@ -30,6 +32,7 @@ public class ElectricChargingStationNetwork {
         ChargingLocationManager locationManager = network.getChargingLocationManager();
         ChargingPointManager pointManager = network.getChargingPointManager();
         CustomerManager customerManager = network.getCustomerManager();
+        PricingRatesManager pricingRatesManager = network.getPricingRatesManager();
 
         // ===================== CREATE =====================
         System.out.println("=== CREATE: 10 Charging Locations, 2 to 5 Charging Points each, 5 Customers ===\n");
@@ -39,13 +42,28 @@ public class ElectricChargingStationNetwork {
         }
 
         for (int s = 0; s < SITES.length; s++) {
-            for (int p = 1; p <= POINTS_PER_SITE[s]; p++) {
+            for(int p = 1; p <= POINTS_PER_SITE[s]; p++){
                 pointManager.createChargingPoint(
                         String.format("CP-%02d-%d", s + 1, p),
                         p % 2 == 0 ? "DC" : "AC",
                         SITES[s][0]);
             }
         }
+
+        // Pricing Rates for the first three Charging Locations
+        // Vienna Central gets a historic and a current set to show that
+        // readChargingLocationDetails always returns the currently valid one
+        for (int i = 0; i < 3; i++) {
+            pricingRatesManager.createPricingRates(locationManager.readChargingLocation(SITES[i][0]),
+                    new PricingRates("PR-" + (i + 1) + "-2026",
+                        LocalDateTime.now().minusDays(1),
+                        0.49, 0.69, 0.02, 0.05));
+        }
+        pricingRatesManager.createPricingRates(
+                locationManager.readChargingLocation("Vienna Central"),
+                new PricingRates("PR-1-2025", LocalDateTime.now().minusYears(1),
+                        0.39, 0.59, 0.01, 0.03));
+
 
         for (String customer : CUSTOMERS) {
             customerManager.registerCustomer(customer);
@@ -66,6 +84,26 @@ public class ElectricChargingStationNetwork {
         }
 
         System.out.println("\n" + customerManager.readCustomer("Anna Berger"));
+
+        // US-2.6: Charging Location Details including Pricing Rates
+        System.out.println("\n--- Charging Location Details (US-2.6) ---");
+        ChargingLocationDetails details = network.readChargingLocationDetails("Vienna Central");
+        System.out.println(details);
+        System.out.println("Address:        " + details.getLocation().getAddress());
+        System.out.println("Charging Points:");
+        for (ChargingPoint point : details.getChargingPoints()) {
+            System.out.println("  " + point);
+        }
+        PricingRates current = details.getPricingRates();
+        System.out.printf("Pricing Rates %s valid from %s%n",
+                current.getPricingRatesId(),
+                current.getValidFrom().format(
+                        java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")));
+
+        System.out.printf("  Energy  AC %.2f EUR/kWh | DC %.2f EUR/kWh%n",
+                current.getAcEnergyRate(), current.getDcEnergyRate());
+        System.out.printf("  Parking AC %.2f EUR/min | DC %.2f EUR/min%n",
+                current.getAcParkingRate(), current.getDcParkingRate());
 
         // ===================== UPDATE =====================
         System.out.println("\n=== UPDATE ===");
@@ -95,7 +133,8 @@ public class ElectricChargingStationNetwork {
         refused(() -> pointManager.createChargingPoint("CP-99", "Wireless", "Vienna Central"));
         refused(() -> pointManager.createChargingPoint("CP-98", "AC", "Vienna Donaupark"));
         refused(() -> pointManager.readChargingPoint("CP-99"));
-
+        refused(() -> network.readChargingLocationDetails("Vienna Donapark"));
+        refused(() -> network.readChargingLocationDetails("Vienna Ottakring"));
         // ================= EP-8: OWNER VIEW =================
         ownerFeatures(customerManager);
     }

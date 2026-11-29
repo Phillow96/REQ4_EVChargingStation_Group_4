@@ -49,7 +49,7 @@ public class CustomerManager {
 
     @Override
     public String toString() {
-        StringBuilder text = new StringBuilder("CustomerManager [" + customers.size() + "Customers]");
+        StringBuilder text = new StringBuilder("CustomerManager [" + customers.size() + " Customers]");
         for (Customer c : customers) {
             text.append("\n ").append(c);
         }

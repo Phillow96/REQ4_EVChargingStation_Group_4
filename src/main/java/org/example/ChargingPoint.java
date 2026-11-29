@@ -24,7 +24,7 @@ public class ChargingPoint {
 
     public ChargingPoint setChargingMode(String chargingMode) {
         if (!chargingMode.equals("AC") && !chargingMode.equals("DC")) {
-            throw new ChargingNetworkException("Invalid Charging Mode");
+            throw new ChargingNetworkException("Unknown Charging Mode");
         }
         this.chargingMode = chargingMode;
         return this;
@@ -38,7 +38,7 @@ public class ChargingPoint {
         if (!chargingState.equals("available")
                 && !chargingState.equals("occupied")
                 && !chargingState.equals("out of order")) {
-            throw new ChargingNetworkException("Invalid Charging State");
+            throw new ChargingNetworkException("Unknown Charging State");
         }
         this.chargingState = chargingState;
         return this;

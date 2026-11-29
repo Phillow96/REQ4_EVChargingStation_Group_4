@@ -90,7 +90,7 @@ Feature: EP-1 Registration and Prepaid Account
   @US-1.2 @error
     Scenario Outline: A Top-up with an invalid amount is refused
       Given the Customer "Anna Berger" is registered in the EV Charging Network
-      When the Customer "Anna Berger" tops up 4.99 EUR
+      When the Customer "Anna Berger" tops up <Amount> EUR
       Then the request is refused with the message "A top-up needs to be at least 5.00 EUR"
       And the Account Balance of the Customer "Anna Berger" is 0.00 EUR
 
