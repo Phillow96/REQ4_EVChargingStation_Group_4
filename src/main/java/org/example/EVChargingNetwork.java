@@ -9,6 +9,8 @@ public class EVChargingNetwork {
     private ChargingLocationManager chargingLocationManager;
     private ChargingPointManager chargingPointManager;
     private PricingRatesManager pricingRatesManager;
+    private TransactionManager transactionManager;
+    private ChargingSessionManager chargingSessionManager;
 
     public EVChargingNetwork (String networkName){
         this.networkName = networkName;
@@ -17,6 +19,11 @@ public class EVChargingNetwork {
         this.chargingPointManager =
                 new ChargingPointManager(this.chargingLocationManager);
         this.pricingRatesManager = new PricingRatesManager();
+        this.transactionManager = new TransactionManager(this.customerManager);
+        this.chargingSessionManager = new ChargingSessionManager(
+                this.customerManager, this.chargingLocationManager,
+                this.chargingPointManager, this.pricingRatesManager,
+                this.transactionManager);
     }
 
     public CustomerManager getCustomerManager(){
@@ -33,6 +40,14 @@ public class EVChargingNetwork {
 
     public PricingRatesManager getPricingRatesManager() {
         return this.pricingRatesManager;
+    }
+
+    public TransactionManager getTransactionManager() {
+        return this.transactionManager;
+    }
+
+    public ChargingSessionManager getChargingSessionManager() {
+        return this.chargingSessionManager;
     }
 
     public ChargingLocationDetails readChargingLocationDetails(String name) {

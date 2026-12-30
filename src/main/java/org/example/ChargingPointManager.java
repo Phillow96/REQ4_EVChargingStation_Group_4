@@ -87,6 +87,11 @@ public class ChargingPointManager {
         return location.getChargingPoints();
     }
 
+    /** Returns matching Charging Points of all Charging Locations; null means "any". */
+    public List<ChargingPoint> filterChargingPoints(String chargingMode, String chargingState) {
+        throw new UnsupportedOperationException("TODO US-2.4, US-7.4");
+    }
+
     @Override
     public String toString() {
         StringBuilder text = new StringBuilder(

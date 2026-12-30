@@ -15,6 +15,11 @@ public class PrepaidAccount {
         return this;
     }
 
+    /** Deducts Charging Costs from the Account Balance. */
+    public PrepaidAccount deduct(double chargingCosts) {
+        throw new UnsupportedOperationException("TODO US-4.1");
+    }
+
     @Override
     public String toString() {
         return String.format("Prepaid Account [Account Balance=%.2f EUR]", balance);
