@@ -87,9 +87,32 @@ public class ChargingPointManager {
         return location.getChargingPoints();
     }
 
-    /** Returns matching Charging Points of all Charging Locations; null means "any". */
-    public List<ChargingPoint> filterChargingPoints(String chargingMode, String chargingState) {
-        throw new UnsupportedOperationException("TODO US-2.4, US-7.4");
+    /**
+     * US-7.4 / US-2.4: Returns matching Charging Points
+     * across all Charging Locations.
+     * A null parameter means that the corresponding
+     * filter is not applied.
+     */
+    public List<ChargingPoint> filterChargingPoints(
+            String chargingMode, String chargingState) {
+
+        List<ChargingPoint> result = new ArrayList<>();
+
+        for (ChargingPoint point : allChargingPoints) {
+
+            // Check whether the point matches both filter criteria.
+            boolean matchesMode = chargingMode == null
+                    || point.getChargingMode().equals(chargingMode);
+
+            boolean matchesState = chargingState == null
+                    || point.getChargingState().equals(chargingState);
+
+            if (matchesMode && matchesState) {
+                result.add(point);
+            }
+        }
+
+        return result;
     }
 
     @Override

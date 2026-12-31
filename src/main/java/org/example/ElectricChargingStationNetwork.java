@@ -137,6 +137,9 @@ public class ElectricChargingStationNetwork {
         refused(() -> network.readChargingLocationDetails("Vienna Ottakring"));
         // ================= EP-8: OWNER VIEW =================
         ownerFeatures(customerManager);
+
+        // EP-7: Demonstrate network monitoring independently of Cucumber.
+        monitorNetworkOperations(network);
     }
 
     // ==========================================
@@ -174,5 +177,75 @@ public class ElectricChargingStationNetwork {
         } catch (ChargingNetworkException exception) {
             System.out.println("  refused: " + exception.getMessage());
         }
+    }
+
+    /**
+     * EP-7: Demonstrates the CPO's network monitoring functionality
+     * independently of the BDD Step Definitions.
+     */
+    public static void monitorNetworkOperations(EVChargingNetwork network) {
+
+        ChargingLocationManager locations =
+                network.getChargingLocationManager();
+
+        ChargingPointManager points =
+                network.getChargingPointManager();
+
+        System.out.println("\n=== EP-7: MONITOR NETWORK OPERATIONS ===");
+
+        // US-7.1 - View all locations with current prices and point states.
+        System.out.println("\n--- US-7.1: Charging Location Overview ---");
+
+        for (ChargingLocationDetails details :
+                network.readChargingLocationOverview()) {
+
+            System.out.println("\n" + details.getLocation());
+
+            PricingRates rates = details.getPricingRates();
+
+            // Locations without valid tariffs remain visible to the CPO.
+            if (rates != null) {
+                System.out.println(rates);
+            } else {
+                System.out.println("No valid Pricing Rates configured.");
+            }
+
+            for (ChargingPoint point : details.getChargingPoints()) {
+                System.out.println("  " + point);
+            }
+        }
+
+        // US-7.2 - View the operating status of each location.
+        System.out.println("\n--- US-7.2: Operating Status ---");
+
+        for (ChargingLocation location : locations.readChargingLocations()) {
+            System.out.println(location.getName() + ": "
+                    + locations.readOperatingStatus(location.getName()));
+        }
+
+        // US-7.3 - Inspect individual Charging Points.
+        System.out.println("\n--- US-7.3: Inspect Charging Points ---");
+
+        System.out.println(points.readChargingPoint("CP-01-1"));
+        System.out.println(points.readChargingPoint("CP-01-2"));
+
+        // US-7.4 - Identify occupied and out-of-order Charging Points.
+        System.out.println("\n--- US-7.4: Occupied Charging Points ---");
+
+        for (ChargingPoint point :
+                points.filterChargingPoints(null, "occupied")) {
+
+            System.out.println(point.getLocationName() + ": " + point);
+        }
+
+        System.out.println("\n--- US-7.4: Out-of-order Charging Points ---");
+
+        for (ChargingPoint point :
+                points.filterChargingPoints(null, "out of order")) {
+
+            System.out.println(point.getLocationName() + ": " + point);
+        }
+
+        System.out.println("\nNetwork monitoring completed.");
     }
 }

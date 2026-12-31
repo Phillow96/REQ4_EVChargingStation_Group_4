@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class PricingRatesManager {
 
@@ -39,12 +40,33 @@ public class PricingRatesManager {
     public PricingRates getPricingRatesAt(
             ChargingLocation location, LocalDateTime date) {
 
+        return findPricingRatesAt(location, date)
+                .orElseThrow(() ->
+                        new ChargingNetworkException("No valid Pricing Rates"));
+    }
+
+    /**
+     * US-7.1: Allows the CPO to monitor locations
+     * even if no valid Pricing Rates are configured.
+     */
+    public Optional<PricingRates> findCurrentPricingRates(
+            ChargingLocation location) {
+
+        return findPricingRatesAt(location, LocalDateTime.now());
+    }
+
+    /**
+     * Shared pricing logic: Selects the most recent rates
+     * that are valid at the requested time.
+     */
+    private Optional<PricingRates> findPricingRatesAt(
+            ChargingLocation location, LocalDateTime date) {
+
         if (location == null) {
             throw new ChargingNetworkException("Unknown Charging Location");
         }
 
         List<PricingRates> rates = pricingRates.get(location);
-
         PricingRates validRates = null;
 
         if (rates != null) {
@@ -61,11 +83,7 @@ public class PricingRatesManager {
             }
         }
 
-        if (validRates == null) {
-            throw new ChargingNetworkException("No valid Pricing Rates");
-        }
-
-        return validRates;
+        return Optional.ofNullable(validRates);
     }
 
     @Override

@@ -2,7 +2,6 @@ package org.example;
 
 import java.util.List;
 import java.util.ArrayList;
-import java.util.List;
 
 
 public class ChargingLocationManager {
@@ -55,5 +54,40 @@ public class ChargingLocationManager {
 
     public List<ChargingLocation> getLocations() {
         return this.chargingLocations;
+    }
+
+    /**
+     * US-7.2: Determines the operating status of a Charging Location
+     * based on the current states of its Charging Points.
+     */
+    public String readOperatingStatus(String locationName) {
+
+        ChargingLocation location = readChargingLocation(locationName);
+
+        if (location.getChargingPoints().isEmpty()) {
+            return "no charging points";
+        }
+
+        boolean hasOccupiedPoint = false;
+
+        for (ChargingPoint point : location.getChargingPoints()) {
+
+            // A location is ready for Customers if at least
+            // one Charging Point is available.
+            if (point.getChargingState().equals("available")) {
+                return "available";
+            }
+
+            if (point.getChargingState().equals("occupied")) {
+                hasOccupiedPoint = true;
+            }
+        }
+
+        // Distinguish a fully occupied location from a complete outage.
+        if (hasOccupiedPoint) {
+            return "occupied";
+        }
+
+        return "out of order";
     }
 }
