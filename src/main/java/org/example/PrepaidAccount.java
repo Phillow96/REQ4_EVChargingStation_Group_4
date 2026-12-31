@@ -17,7 +17,8 @@ public class PrepaidAccount {
 
     /** Deducts Charging Costs from the Account Balance. */
     public PrepaidAccount deduct(double chargingCosts) {
-        throw new UnsupportedOperationException("TODO US-4.1");
+        this.balance -= chargingCosts;
+        return this;
     }
 
     @Override

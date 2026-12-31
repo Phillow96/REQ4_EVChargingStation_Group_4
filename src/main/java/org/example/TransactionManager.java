@@ -2,6 +2,9 @@ package org.example;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Manages Top-ups, billing and the Transaction History (EP-4, US-8.3, US-8.4).
@@ -9,9 +12,11 @@ import java.util.List;
 public class TransactionManager {
 
     private final CustomerManager customerManager;
+    private final Map<Customer, List<Transaction>> transactionsByCustomer;
 
     public TransactionManager(CustomerManager customerManager) {
         this.customerManager = customerManager;
+        this.transactionsByCustomer = new HashMap<>();
     }
 
     /** Tops up the Prepaid Account and records the Top-up in the Transaction History. */
@@ -24,7 +29,39 @@ public class TransactionManager {
      * deducts them from the Prepaid Account and records the Transaction.
      */
     public Transaction billChargingSession(ChargingSession session) {
-        throw new UnsupportedOperationException("TODO US-4.1");
+
+        PricingRates rates = session.getStartingRates();
+
+        double energyRate;
+        double parkingRate;
+
+        if (session.getChargingPoint().getChargingMode().equals("AC")) {
+            energyRate = rates.getAcEnergyRate();
+            parkingRate = rates.getAcParkingRate();
+        } else {
+            energyRate = rates.getDcEnergyRate();
+            parkingRate = rates.getDcParkingRate();
+        }
+
+        double energyCosts = session.getChargedEnergy() * energyRate;
+        double parkingCosts = session.getChargingDuration() * parkingRate;
+
+        double chargingCosts = Math.round(
+                (energyCosts + parkingCosts) * 100.0) / 100.0;
+
+        Customer customer = session.getCustomer();
+        customer.getPrepaidAccount().deduct(chargingCosts);
+
+        Transaction transaction = new Transaction(
+                session.getStartedAt(), -chargingCosts, session);
+
+        if (!transactionsByCustomer.containsKey(customer)) {
+            transactionsByCustomer.put(customer, new ArrayList<>());
+        }
+
+        transactionsByCustomer.get(customer).add(transaction);
+
+        return transaction;
     }
 
     /** Returns all Transactions of the Customer, sorted by date. */
