@@ -46,3 +46,13 @@ Feature: EP-8 Owner Customer Account Management
     And the Customer "Ada Lovelace" tops up 17.00 EUR
     When the Owner requests the Account Balance of "Ada Lovelace"
     Then the Owner receives an Account Balance of 42.00 EUR
+
+  # ============== US-8.3 READ ==============
+
+  @US-8.3 @MVP2 @read @wip
+  Scenario: Owner views the Transaction History of a Customer sorted by date
+
+  # ============== US-8.4 READ ==============
+
+  @US-8.4 @MVP2 @read @wip
+  Scenario: Owner inspects the details of a single Charging Session
