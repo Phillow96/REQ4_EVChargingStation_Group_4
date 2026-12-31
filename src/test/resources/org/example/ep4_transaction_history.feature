@@ -44,6 +44,36 @@ Feature: EP-4 Transaction History
 
   @US-4.2 @MVP2 @wip
   Scenario: Customer views Top-ups and Charging Sessions sorted by date with the Account Balance
+    Given the Customer "Anna Berger" is registered in the EV Charging Network
+    And the Customer "Anna Berger" tops up 20.00 EUR on "2027-01-02 09:00"
+    And the Charging Location "Vienna Central" at "Test Street 1" exists in the EV Charging Network
+    And the CPO adds the Charging Point "CP-01" with Mode "AC" to Charging Location "Vienna Central"
+    And "Vienna Central" has the following Pricing Rates valid from "2027-01-02 08:00":
+      | Charging Mode | Energy Rate | Parking Rate |
+      | AC            | 0.45        | 0.05         |
+      | DC            | 0.65        | 0.10         |
+    And the Customer "Anna Berger" starts a Charging Session at "CP-01" on "2027-01-02 10:00"
+    And the Charging Session at "CP-01" is stopped on "2027-01-02 10:30" with 12.0 kWh
+    And the Customer "Anna Berger" tops up 10.00 EUR on "2027-01-02 11:00"
+    When the Customer "Anna Berger" requests the Transaction History
+    Then the following Transactions are returned:
+      | Date             | Type             | Amount |
+      | 2027-01-02 09:00 | Top-up           | 20.00  |
+      | 2027-01-02 10:00 | Charging Session | -6.90  |
+      | 2027-01-02 11:00 | Top-up           | 10.00  |
+    And the Account Balance of the Customer "Anna Berger" is 23.10 EUR
+
+  @US-4.2 @MVP2
+  Scenario: Customer views multiple Top-ups sorted by date
+    Given the Customer "Anna Berger" is registered in the EV Charging Network
+    And the Customer "Anna Berger" tops up 10.00 EUR on "2027-01-02 11:00"
+    And the Customer "Anna Berger" tops up 20.00 EUR on "2027-01-02 09:00"
+    When the Customer "Anna Berger" requests the Transaction History
+    Then the following Transactions are returned:
+      | Date             | Type   | Amount |
+      | 2027-01-02 09:00 | Top-up | 20.00  |
+      | 2027-01-02 11:00 | Top-up | 10.00  |
+    And the Account Balance of the Customer "Anna Berger" is 30.00 EUR
 
   @US-4.2 @MVP2 @wip
   Scenario: Transaction History of a new Customer is empty

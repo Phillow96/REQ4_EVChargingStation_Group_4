@@ -2,6 +2,7 @@ package org.example;
 
 import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -18,7 +19,9 @@ public class TransactionManagerTest {
         Customer customer =
                 network.getCustomerManager().readCustomer("Anna Berger");
 
-        customer.getPrepaidAccount().topUp(20.00);
+        network.getTransactionManager().topUp(
+        "Anna Berger", 20.00,
+        LocalDateTime.of(2027, 1, 2, 9, 0));
 
         network.getChargingLocationManager()
                 .createChargingLocation("Vienna Central", "Test Street 1");
@@ -52,6 +55,15 @@ public class TransactionManagerTest {
         assertThat(transaction.getAmount()).isEqualTo(-6.90);
         assertThat(customer.getPrepaidAccount().getBalance())
                 .isEqualTo(13.10);
+
+        List<Transaction> history = network.getTransactionManager()
+                .readTransactionHistory("Anna Berger");
+
+        assertThat(history).hasSize(2);
+        assertThat(history.get(0).isTopUp()).isTrue();
+        assertThat(history.get(0).getAmount()).isEqualTo(20.00);
+        assertThat(history.get(1).isTopUp()).isFalse();
+        assertThat(history.get(1).getAmount()).isEqualTo(-6.90);
     }
 
     @Test
@@ -65,7 +77,9 @@ public class TransactionManagerTest {
         Customer customer =
                 network.getCustomerManager().readCustomer("Anna Berger");
 
-        customer.getPrepaidAccount().topUp(20.00);
+        network.getTransactionManager().topUp(
+        "Anna Berger", 20.00,
+        LocalDateTime.of(2027, 1, 2, 9, 0));
 
         network.getChargingLocationManager()
                 .createChargingLocation("Vienna Central", "Test Street 1");
@@ -100,5 +114,39 @@ public class TransactionManagerTest {
 
         assertThat(customer.getPrepaidAccount().getBalance())
                 .isEqualTo(5.00);
+    }
+
+    @Test
+    public void readTransactionHistorySortedByDate() {
+
+        EVChargingNetwork network =
+                new EVChargingNetwork("Vienna EV Power");
+
+        network.getCustomerManager().registerCustomer("Anna Berger");
+
+        LocalDateTime firstDate =
+                LocalDateTime.of(2027, 1, 2, 9, 0);
+
+        LocalDateTime secondDate =
+                LocalDateTime.of(2027, 1, 2, 11, 0);
+
+        network.getTransactionManager()
+                .topUp("Anna Berger", 10.00, secondDate);
+
+        network.getTransactionManager()
+                .topUp("Anna Berger", 20.00, firstDate);
+
+        List<Transaction> history = network.getTransactionManager()
+                .readTransactionHistory("Anna Berger");
+
+        assertThat(history).hasSize(2);
+        assertThat(history.get(0).getDate()).isEqualTo(firstDate);
+        assertThat(history.get(0).getAmount()).isEqualTo(20.00);
+        assertThat(history.get(1).getDate()).isEqualTo(secondDate);
+        assertThat(history.get(1).getAmount()).isEqualTo(10.00);
+
+        assertThat(network.getCustomerManager()
+                .readCustomer("Anna Berger")
+                .getPrepaidAccount().getBalance()).isEqualTo(30.00);
     }
 }

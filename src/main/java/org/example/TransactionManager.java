@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Comparator;
 
 /**
  * Manages Top-ups, billing and the Transaction History (EP-4, US-8.3, US-8.4).
@@ -20,8 +21,23 @@ public class TransactionManager {
     }
 
     /** Tops up the Prepaid Account and records the Top-up in the Transaction History. */
-    public TransactionManager topUp(String customerName, double amount, LocalDateTime date) {
-        throw new UnsupportedOperationException("TODO US-4.2");
+    public TransactionManager topUp(String customerName,
+                                    double amount,
+                                    LocalDateTime date) {
+
+        Customer customer = customerManager.readCustomer(customerName);
+
+        customer.getPrepaidAccount().topUp(amount);
+
+        Transaction transaction = new Transaction(date, amount);
+
+        if (!transactionsByCustomer.containsKey(customer)) {
+            transactionsByCustomer.put(customer, new ArrayList<>());
+        }
+
+        transactionsByCustomer.get(customer).add(transaction);
+
+        return this;
     }
 
     /**
@@ -66,6 +82,14 @@ public class TransactionManager {
 
     /** Returns all Transactions of the Customer, sorted by date. */
     public List<Transaction> readTransactionHistory(String customerName) {
-        throw new UnsupportedOperationException("TODO US-4.2, US-8.3");
+
+        Customer customer = customerManager.readCustomer(customerName);
+
+        List<Transaction> transactions = new ArrayList<>(
+                transactionsByCustomer.getOrDefault(customer, List.of()));
+
+        transactions.sort(Comparator.comparing(Transaction::getDate));
+
+        return transactions;
     }
 }

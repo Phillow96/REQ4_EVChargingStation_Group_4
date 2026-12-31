@@ -55,9 +55,14 @@ public class Ep1RegistrationSteps {
 
     @When("the Customer {string} tops up {double} EUR")
     public void theCustomerTopsUp(String name, Double amount) {
+
         context.capture(() ->
-                customers().readCustomer(name).getPrepaidAccount().topUp(amount));
-                returnedBalance = customers().readCustomer(name).getPrepaidAccount().getBalance();
+                context.getNetwork().getTransactionManager()
+                        .topUp(name, amount,
+                                TestContext.time("2027-01-02 09:00")));
+
+        returnedBalance = customers().readCustomer(name)
+                .getPrepaidAccount().getBalance();
     }
 
     @When("the following Customers complete the Registration:")
