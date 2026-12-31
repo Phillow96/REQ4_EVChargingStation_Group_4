@@ -64,6 +64,27 @@ public class TransactionManagerTest {
         assertThat(history.get(0).getAmount()).isEqualTo(20.00);
         assertThat(history.get(1).isTopUp()).isFalse();
         assertThat(history.get(1).getAmount()).isEqualTo(-6.90);
+
+        Transaction selectedTransaction = network.getTransactionManager()
+                .readTransaction("Anna Berger", 2);
+
+        assertThat(selectedTransaction.getTransactionNumber()).isEqualTo(2);
+        assertThat(selectedTransaction.isTopUp()).isFalse();
+
+        ChargingSession selectedSession = selectedTransaction.getChargingSession();
+
+        assertThat(selectedSession.getChargingLocation().getName())
+                .isEqualTo("Vienna Central");
+
+        assertThat(selectedSession.getChargingPoint().getName())
+                .isEqualTo("CP-01");
+
+        assertThat(selectedSession.getChargingPoint().getChargingMode())
+                .isEqualTo("AC");
+
+        assertThat(selectedSession.getChargingDuration()).isEqualTo(30L);
+        assertThat(selectedSession.getChargedEnergy()).isEqualTo(12.0);
+        assertThat(selectedTransaction.getAmount()).isEqualTo(-6.90);
     }
 
     @Test

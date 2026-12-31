@@ -17,6 +17,7 @@ public class Ep8OwnerAccountSteps {
     private List<Customer> returnedAccounts;
     private double returnedBalance;
     private List<Transaction> returnedTransactions;
+    private Transaction selectedTransaction;
 
     public Ep8OwnerAccountSteps(TestContext context) {
         this.context = context;
@@ -91,5 +92,43 @@ public class Ep8OwnerAccountSteps {
             assertThat(transaction.getAmount())
                     .isEqualTo(Double.parseDouble(row.get("Amount")));
         }
+    }
+
+    // US-8.4: Inspect Charging Session Details
+
+    @When("the Owner requests Transaction {int} of {string}")
+    public void ownerRequestsTransaction(int transactionNumber, String customerName) {
+
+        selectedTransaction = context.getNetwork()
+                .getTransactionManager()
+                .readTransaction(customerName, transactionNumber);
+    }
+
+    @Then("the following Charging Session details are returned:")
+    public void ownerReceivesChargingSessionDetails(DataTable table) {
+
+        Map<String, String> details = table.asMap(String.class, String.class);
+
+        assertThat(selectedTransaction.isTopUp()).isFalse();
+
+        ChargingSession session = selectedTransaction.getChargingSession();
+
+        assertThat(session.getChargingLocation().getName())
+                .isEqualTo(details.get("Charging Location"));
+
+        assertThat(session.getChargingPoint().getName())
+                .isEqualTo(details.get("Charging Point"));
+
+        assertThat(session.getChargingPoint().getChargingMode())
+                .isEqualTo(details.get("Charging Mode"));
+
+        assertThat(session.getChargingDuration())
+                .isEqualTo(Long.parseLong(details.get("Charging Duration")));
+
+        assertThat(session.getChargedEnergy())
+                .isEqualTo(Double.parseDouble(details.get("Charged Energy")));
+
+        assertThat(-selectedTransaction.getAmount())
+                .isEqualTo(Double.parseDouble(details.get("Charging Costs")));
     }
 }

@@ -14,6 +14,7 @@ public class TransactionManager {
 
     private final CustomerManager customerManager;
     private final Map<Customer, List<Transaction>> transactionsByCustomer;
+    private int nextTransactionNumber = 1;
 
     public TransactionManager(CustomerManager customerManager) {
         this.customerManager = customerManager;
@@ -29,7 +30,8 @@ public class TransactionManager {
 
         customer.getPrepaidAccount().topUp(amount);
 
-        Transaction transaction = new Transaction(date, amount);
+        Transaction transaction = new Transaction(
+                nextTransactionNumber++, date, amount);
 
         if (!transactionsByCustomer.containsKey(customer)) {
             transactionsByCustomer.put(customer, new ArrayList<>());
@@ -69,7 +71,10 @@ public class TransactionManager {
         customer.getPrepaidAccount().deduct(chargingCosts);
 
         Transaction transaction = new Transaction(
-                session.getStartedAt(), -chargingCosts, session);
+                nextTransactionNumber++,
+                session.getStartedAt(),
+                -chargingCosts,
+                session);
 
         if (!transactionsByCustomer.containsKey(customer)) {
             transactionsByCustomer.put(customer, new ArrayList<>());
@@ -91,5 +96,17 @@ public class TransactionManager {
         transactions.sort(Comparator.comparing(Transaction::getDate));
 
         return transactions;
+    }
+
+    public Transaction readTransaction(String customerName, int transactionNumber) {
+
+        for (Transaction transaction : readTransactionHistory(customerName)) {
+
+            if (transaction.getTransactionNumber() == transactionNumber) {
+                return transaction;
+            }
+        }
+
+        throw new ChargingNetworkException("Unknown Transaction");
     }
 }

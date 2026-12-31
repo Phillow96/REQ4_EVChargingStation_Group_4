@@ -84,5 +84,25 @@ Feature: EP-8 Owner Customer Account Management
 
   # ============== US-8.4 READ ==============
 
+# ============== US-8.4 READ ==============
+
   @US-8.4 @MVP2 @read @wip
   Scenario: Owner inspects the details of a single Charging Session
+    Given the Customer "Anna Berger" is registered in the EV Charging Network
+    And the Customer "Anna Berger" tops up 20.00 EUR on "2027-01-02 09:00"
+    And the Charging Location "Vienna Central" at "Test Street 1" exists in the EV Charging Network
+    And the CPO adds the Charging Point "CP-01" with Mode "AC" to Charging Location "Vienna Central"
+    And "Vienna Central" has the following Pricing Rates valid from "2027-01-02 08:00":
+      | Charging Mode | Energy Rate | Parking Rate |
+      | AC            | 0.45        | 0.05         |
+      | DC            | 0.65        | 0.10         |
+    And the Customer "Anna Berger" starts a Charging Session at "CP-01" on "2027-01-02 10:00"
+    And the Charging Session at "CP-01" is stopped on "2027-01-02 10:30" with 12.0 kWh
+    When the Owner requests Transaction 2 of "Anna Berger"
+    Then the following Charging Session details are returned:
+      | Charging Location | Vienna Central |
+      | Charging Point    | CP-01          |
+      | Charging Mode     | AC             |
+      | Charging Duration | 30             |
+      | Charged Energy    | 12.0           |
+      | Charging Costs    | 6.90           |

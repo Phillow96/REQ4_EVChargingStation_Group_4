@@ -10,17 +10,22 @@ public class Transaction {
     private final LocalDateTime date;
     private final double amount;
     private final ChargingSession chargingSession;
+    private final int transactionNumber;
 
-    /** Top-up: the amount is positive. */
-    public Transaction(LocalDateTime date, double amount) {
-        this(date, amount, null);
+    public Transaction(int transactionNumber, LocalDateTime date, double amount) {
+        this(transactionNumber, date, amount, null);
     }
 
-    /** Billed Charging Session: the amount is negative. */
-    public Transaction(LocalDateTime date, double amount, ChargingSession chargingSession) {
+    public Transaction(int transactionNumber, LocalDateTime date, double amount,
+                       ChargingSession chargingSession) {
+        this.transactionNumber = transactionNumber;
         this.date = date;
         this.amount = amount;
         this.chargingSession = chargingSession;
+    }
+
+    public int getTransactionNumber() {
+        return this.transactionNumber;
     }
 
     public LocalDateTime getDate() {
