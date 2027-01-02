@@ -89,7 +89,30 @@ public class ChargingPointManager {
 
     /** Returns matching Charging Points of all Charging Locations; null means "any". */
     public List<ChargingPoint> filterChargingPoints(String chargingMode, String chargingState) {
-        throw new UnsupportedOperationException("TODO US-2.4, US-7.4");
+        boolean filterByMode = chargingMode != null && !chargingMode.isBlank();
+        boolean filterByState = chargingState != null && !chargingState.isBlank();
+
+        if (filterByMode && !chargingMode.equals("AC") && !chargingMode.equals("DC")) {
+            throw new ChargingNetworkException("Unknown Charging Mode");
+        }
+        if (filterByState
+                && !chargingState.equals("available")
+                && !chargingState.equals("occupied")
+                && !chargingState.equals("out of order")) {
+            throw new ChargingNetworkException("Unknown Charging State");
+        }
+
+        List<ChargingPoint> result = new ArrayList<>();
+        for (ChargingPoint point : allChargingPoints) {
+            if (filterByMode && !chargingMode.equals(point.getChargingMode())) {
+                continue;
+            }
+            if (filterByState && !chargingState.equals(point.getChargingState())) {
+                continue;
+            }
+            result.add(point);
+        }
+        return result;
     }
 
     @Override

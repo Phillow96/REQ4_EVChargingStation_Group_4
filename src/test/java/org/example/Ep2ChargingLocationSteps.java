@@ -253,7 +253,72 @@ public class Ep2ChargingLocationSteps {
             pricingRates().createPricingRates(selectedLocation, rates);
         }
     }
+// US-2.4 - Filter Charging Points
 
+    @Given("the following Charging Points exist:")
+    public void createChargingPointsAcrossLocations(DataTable table) {
+        if (selectedLocation == null) {
+            locations().createChargingLocation("Vienna Central", "Test Street 1");
+            selectedLocation = locations().readChargingLocation("Vienna Central");
+        }
+
+        for (Map<String, String> row : table.asMaps()) {
+            String locationName = row.get("Charging Location");
+            if (locationName == null || locationName.isBlank()) {
+                locationName = selectedLocation.getName();
+            } else {
+                try {
+                    locations().readChargingLocation(locationName);
+                } catch (ChargingNetworkException ignored) {
+                    locations().createChargingLocation(locationName, "Test Street 1");
+                }
+            }
+
+            String mode = row.get("Charging Mode");
+            if (mode == null || mode.isBlank()) {
+                mode = "AC";
+            }
+
+            String state = row.get("Charging State");
+            if (state != null && !state.isBlank()) {
+                points().createChargingPointWithState(
+                        row.get("Charging Point"),
+                        mode,
+                        state,
+                        locationName);
+            } else {
+                points().createChargingPoint(
+                        row.get("Charging Point"),
+                        mode,
+                        locationName);
+            }
+        }
+    }
+
+    @When("the Customer filters Charging Points by {string}")
+    public void filterChargingPointsBySingleValue(String filterValue) {
+        context.capture(() -> {
+            if (filterValue.equalsIgnoreCase("AC") || filterValue.equalsIgnoreCase("DC")) {
+                chargingPointResult = points().filterChargingPoints(filterValue, null);
+            } else {
+                chargingPointResult = points().filterChargingPoints(null, filterValue);
+            }
+        });
+    }
+
+    @When("the Customer filters Charging Points by {string} and {string}")
+    public void filterChargingPointsByModeAndState(String chargingMode, String chargingState) {
+        context.capture(() -> {
+            chargingPointResult = points().filterChargingPoints(chargingMode, chargingState);
+        });
+    }
+
+    @Then("only the Charging Point {string} is returned")
+    public void checkOnlyChargingPointReturned(String name) {
+        assertThat(chargingPointResult).isNotNull();
+        assertThat(chargingPointResult).hasSize(1);
+        assertThat(chargingPointResult.get(0).getName()).isEqualTo(name);
+    }
     // US-2.6 - View Charging Location Details
     @Given("the Charging Location {string} with Address {string} exists")
     public void createChargingLocationWithAddress(String name, String address) {
