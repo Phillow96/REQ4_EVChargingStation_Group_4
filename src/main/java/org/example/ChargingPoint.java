@@ -8,7 +8,7 @@ public class ChargingPoint {
 
     public ChargingPoint(String name, String chargingMode, String locationName) {
         this.name = name;
-        this.chargingMode = chargingMode;
+
         setChargingMode(chargingMode);
         this.chargingState = "available";
         this.locationName = locationName;
@@ -23,7 +23,7 @@ public class ChargingPoint {
     }
 
     public ChargingPoint setChargingMode(String chargingMode) {
-        if (!chargingMode.equals("AC") && !chargingMode.equals("DC")) {
+        if (chargingMode == null ||!chargingMode.equals("AC") && !chargingMode.equals("DC")) {
             throw new ChargingNetworkException("Unknown Charging Mode");
         }
         this.chargingMode = chargingMode;
@@ -35,7 +35,7 @@ public class ChargingPoint {
     }
 
     public ChargingPoint setChargingState(String chargingState) {
-        if (!chargingState.equals("available")
+        if (chargingState == null ||!chargingState.equals("available")
                 && !chargingState.equals("occupied")
                 && !chargingState.equals("out of order")) {
             throw new ChargingNetworkException("Unknown Charging State");

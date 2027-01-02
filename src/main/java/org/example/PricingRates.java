@@ -25,6 +25,16 @@ public class PricingRates {
         this.dcEnergyRate = dcEnergyRate;
         this.acParkingRate = acParkingRate;
         this.dcParkingRate = dcParkingRate;
+
+        if (pricingRatesId == null || pricingRatesId.isBlank()) {
+            throw new ChargingNetworkException("Invalid Pricing Rates ID");
+        }
+        if (validFrom == null) {
+            throw new ChargingNetworkException("Missing validFrom date");
+        }
+        if (acEnergyRate < 0 || dcEnergyRate < 0 || acParkingRate < 0 || dcParkingRate < 0) {
+            throw new ChargingNetworkException("Negative rate is not allowed");
+        }
     }
 
     public String getPricingRatesId() {

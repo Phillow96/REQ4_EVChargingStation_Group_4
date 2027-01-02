@@ -21,7 +21,9 @@ public class PricingRatesManager {
         if (location == null) {
             throw new ChargingNetworkException("Unknown Charging Location");
         }
-
+        if (rates == null) {
+            throw new ChargingNetworkException("Missing Pricing Rates");
+        }
         if (!pricingRates.containsKey(location)) {
             pricingRates.put(location, new ArrayList<>());
         }
@@ -29,6 +31,25 @@ public class PricingRatesManager {
         pricingRates.get(location).add(rates);
 
         return this;
+    }
+    public PricingRatesManager updatePricingRates(
+            ChargingLocation location,
+            String pricingRatesId,
+            LocalDateTime validFrom,
+            double acEnergyRate,
+            double dcEnergyRate,
+            double acParkingRate,
+            double dcParkingRate) {
+
+        PricingRates updatedRates = new PricingRates(
+                pricingRatesId,
+                validFrom,
+                acEnergyRate,
+                dcEnergyRate,
+                acParkingRate,
+                dcParkingRate);
+
+        return createPricingRates(location, updatedRates);
     }
 
     public PricingRates getCurrentPricingRates(ChargingLocation location) {

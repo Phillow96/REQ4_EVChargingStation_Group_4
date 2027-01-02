@@ -103,7 +103,7 @@ Feature: Find Charging Location and Check Charging State
 
   # US-2.4 - Filter Charging Points
 
-  @US2.4 @MVP2 @wip
+  @US2.4 @MVP2
   Scenario: Filter Charging Points by Charging Mode
     Given the following Charging Points exist:
       | Charging Point | Charging Mode |
@@ -112,7 +112,7 @@ Feature: Find Charging Location and Check Charging State
     When the Customer filters Charging Points by "AC"
     Then only the Charging Point "CP-01" is returned
 
-  @US2.4 @MVP2 @wip
+  @US2.4 @MVP2
   Scenario: Filter Charging Points by Charging State
     Given the following Charging Points exist:
       | Charging Point | Charging State |
@@ -121,7 +121,7 @@ Feature: Find Charging Location and Check Charging State
     When the Customer filters Charging Points by "available"
     Then only the Charging Point "CP-01" is returned
 
-  @US2.4 @MVP2 @wip
+  @US2.4 @MVP2
   Scenario: Filter Charging Points by Charging Mode and Charging State
     Given the following Charging Points exist:
       | Charging Point | Charging Mode | Charging State |

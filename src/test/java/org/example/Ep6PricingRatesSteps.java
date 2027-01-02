@@ -2,6 +2,7 @@ package org.example;
 
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Given;
+import io.cucumber.java.en.When;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -38,5 +39,47 @@ public class Ep6PricingRatesSteps {
                         Double.parseDouble(byMode.get("DC").get("Energy Rate")),
                         Double.parseDouble(byMode.get("AC").get("Parking Rate")),
                         Double.parseDouble(byMode.get("DC").get("Parking Rate"))));
+    }
+
+    @When("the operator sets the following Pricing Rates for {string} valid from {string}:")
+    public void setPricingRatesForLocation(String locationName, String validFrom, DataTable table) {
+        context.capture(() -> {
+            Map<String, Map<String, String>> byMode = new HashMap<>();
+            for (Map<String, String> row : table.asMaps()) {
+                byMode.put(row.get("Charging Mode"), row);
+            }
+
+            ChargingLocation location = locations().readChargingLocation(locationName);
+            PricingRates rates = new PricingRates(
+                    "PR-" + locationName + "-" + validFrom,
+                    TestContext.time(validFrom),
+                    Double.parseDouble(byMode.get("AC").get("Energy Rate")),
+                    Double.parseDouble(byMode.get("DC").get("Energy Rate")),
+                    Double.parseDouble(byMode.get("AC").get("Parking Rate")),
+                    Double.parseDouble(byMode.get("DC").get("Parking Rate"))
+            );
+            pricingRates().createPricingRates(location, rates);
+        });
+    }
+
+    @When("the operator updates Pricing Rates for {string} valid from {string}:")
+    public void updatePricingRatesForLocation(String locationName, String validFrom, DataTable table) {
+        context.capture(() -> {
+            Map<String, Map<String, String>> byMode = new HashMap<>();
+            for (Map<String, String> row : table.asMaps()) {
+                byMode.put(row.get("Charging Mode"), row);
+            }
+
+            ChargingLocation location = locations().readChargingLocation(locationName);
+            pricingRates().updatePricingRates(
+                    location,
+                    "PR-" + locationName + "-" + validFrom,
+                    TestContext.time(validFrom),
+                    Double.parseDouble(byMode.get("AC").get("Energy Rate")),
+                    Double.parseDouble(byMode.get("DC").get("Energy Rate")),
+                    Double.parseDouble(byMode.get("AC").get("Parking Rate")),
+                    Double.parseDouble(byMode.get("DC").get("Parking Rate"))
+            );
+        });
     }
 }
